@@ -1,0 +1,174 @@
+services:
+  web-portal:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "${WEB_PORT}:3000"
+    depends_on:
+      api-gateway:
+        condition: service_started
+    networks:
+      - agent-portal-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "${API_GATEWAY_PORT}:8080"
+    depends_on:
+      master-agent:
+        condition: service_started
+      new-business-agent:
+        condition: service_started
+      inforce-agent:
+        condition: service_started
+      commission-agent:
+        condition: service_started
+      forms-agent:
+        condition: service_started
+    networks:
+      - agent-portal-net
+
+  master-agent:
+    build:
+      context: .
+      dockerfile: agents/master-agent/Dockerfile
+    env_file:
+      - .env
+    environment:
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_DOCKER_BASE_URL}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${MASTER_AGENT_PORT}:8100"
+    depends_on:
+      new-business-agent:
+        condition: service_started
+      inforce-agent:
+        condition: service_started
+      commission-agent:
+        condition: service_started
+      forms-agent:
+        condition: service_started
+    networks:
+      - agent-portal-net
+
+  new-business-agent:
+    build:
+      context: .
+      dockerfile: agents/new-business-agent/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "${NEW_BUSINESS_AGENT_PORT}:8110"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - agent-portal-net
+
+  inforce-agent:
+    build:
+      context: .
+      dockerfile: agents/inforce-agent/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "${INFORCE_AGENT_PORT}:8120"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - agent-portal-net
+
+  commission-agent:
+    build:
+      context: .
+      dockerfile: agents/commission-agent/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "${COMMISSION_AGENT_PORT}:8130"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - agent-portal-net
+
+  forms-agent:
+    build:
+      context: .
+      dockerfile: agents/forms-agent/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "${FORMS_AGENT_PORT}:8140"
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - agent-portal-net
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "${MONGO_PORT}:27017"
+    volumes:
+      - ./data/mongo-seed:/docker-entrypoint-initdb.d:ro
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - agent-portal-net
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - ./data/mysql-seed:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - agent-portal-net
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - agent-portal-net
+
+volumes:
+  mongodb-data:
+  mysql-data:
+  redis-data:
+
+networks:
+  agent-portal-net:
+    driver: bridge

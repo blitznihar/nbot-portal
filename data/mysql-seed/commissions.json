@@ -1,0 +1,53 @@
+[
+  {
+    "commissionId": "COM3001",
+    "policyNumber": "NB1001",
+    "agentId": "A100",
+    "status": "Pending",
+    "amount": 842.5,
+    "currency": "USD",
+    "expectedPaymentDate": "2026-06-20",
+    "holdReason": "Policy still in underwriting review",
+    "sourceSystem": "MySQL"
+  },
+  {
+    "commissionId": "COM3002",
+    "policyNumber": "NB1002",
+    "agentId": "A100",
+    "status": "Approved",
+    "amount": 1240,
+    "currency": "USD",
+    "expectedPaymentDate": "2026-06-10",
+    "sourceSystem": "MySQL"
+  },
+  {
+    "commissionId": "COM3003",
+    "policyNumber": "IF2001",
+    "agentId": "A100",
+    "status": "Paid",
+    "amount": 155.4,
+    "currency": "USD",
+    "paidDate": "2026-05-31",
+    "sourceSystem": "MySQL"
+  },
+  {
+    "commissionId": "COM3004",
+    "policyNumber": "NB1004",
+    "agentId": "A300",
+    "status": "Held",
+    "amount": 0,
+    "currency": "USD",
+    "holdReason": "Application declined",
+    "sourceSystem": "MySQL"
+  },
+  {
+    "commissionId": "COM3005",
+    "policyNumber": "IF2005",
+    "agentId": "A100",
+    "status": "Pending",
+    "amount": 211.25,
+    "currency": "USD",
+    "expectedPaymentDate": "2026-06-14",
+    "sourceSystem": "MySQL"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "name": "agent-portal-poc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Dockerized insurance Agent Portal PoC with Ask Nbot agentic AI.",
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' build && pnpm -r --filter './agents/*' --filter './apps/*' build",
+    "build:packages": "pnpm -r --filter './packages/*' build",
+    "typecheck": "pnpm run build:packages && pnpm -r --filter './packages/*' --filter './agents/*' --filter './apps/*' typecheck",
+    "test": "pnpm run build:packages && pnpm -r --filter './packages/*' --filter './agents/*' --filter './apps/*' --if-present test",
+    "lint": "pnpm -r --if-present lint",
+    "dev": "pnpm -r --parallel --if-present dev"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

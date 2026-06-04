@@ -1,0 +1,52 @@
+[
+  {
+    "policyNumber": "IF2001",
+    "customerId": "C1001",
+    "product": "Premier Term Life 20",
+    "status": "Active",
+    "effectiveDate": "2022-03-15",
+    "premiumAmount": 96.5,
+    "nextPremiumDueDate": "2026-07-15",
+    "sourceSystem": "MongoDB"
+  },
+  {
+    "policyNumber": "IF2002",
+    "customerId": "C1002",
+    "product": "Indexed Universal Life",
+    "status": "Grace Period",
+    "effectiveDate": "2020-09-01",
+    "premiumAmount": 245,
+    "nextPremiumDueDate": "2026-05-25",
+    "sourceSystem": "MongoDB"
+  },
+  {
+    "policyNumber": "IF2003",
+    "customerId": "C1003",
+    "product": "Whole Life 100",
+    "status": "Active",
+    "effectiveDate": "2019-11-20",
+    "premiumAmount": 310.25,
+    "nextPremiumDueDate": "2026-06-20",
+    "sourceSystem": "MongoDB"
+  },
+  {
+    "policyNumber": "IF2004",
+    "customerId": "C1004",
+    "product": "Premier Term Life 30",
+    "status": "Lapsed",
+    "effectiveDate": "2018-01-10",
+    "premiumAmount": 88,
+    "nextPremiumDueDate": "2026-02-10",
+    "sourceSystem": "MongoDB"
+  },
+  {
+    "policyNumber": "IF2005",
+    "customerId": "C1005",
+    "product": "Variable Universal Life",
+    "status": "Active",
+    "effectiveDate": "2021-06-05",
+    "premiumAmount": 415.75,
+    "nextPremiumDueDate": "2026-07-05",
+    "sourceSystem": "MongoDB"
+  }
+]

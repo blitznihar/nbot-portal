@@ -1,0 +1,30 @@
+{
+  "name": "@agent-portal/new-business-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@agent-portal/shared-mcp": "workspace:*",
+    "@agent-portal/shared-schemas": "workspace:*",
+    "@agent-portal/shared-types": "workspace:*",
+    "@agent-portal/shared-utils": "workspace:*",
+    "dotenv": "^16.5.0",
+    "fastify": "^5.4.0",
+    "mongodb": "^6.17.0",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.32",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

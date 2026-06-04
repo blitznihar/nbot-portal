@@ -1,0 +1,106 @@
+<mxfile host="Electron" agent="GPT-5.5 Thinking">
+  <diagram name="Agent Portal Agentic AI PoC" id="agent-portal-agentic-ai-poc">
+    <mxGraphModel dx="1632" dy="1128" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="Agent Portal Agentic AI PoC - TypeScript, Fastify, A2A, MCP, LangGraph.js" vertex="1">
+          <mxGeometry height="50" width="1300" x="250" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;fontStyle=1;" value="Browser / Agent User" vertex="1">
+          <mxGeometry height="60" width="280" x="760" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="web" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" value="web-portal&lt;br&gt;TanStack + React + Vite&lt;br&gt;External: localhost:3000&lt;br&gt;Internal: web-portal:3000" vertex="1">
+          <mxGeometry height="100" width="400" x="700" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" value="api-gateway&lt;br&gt;Fastify REST APIs&lt;br&gt;/api/new-business /api/inforce&lt;br&gt;/api/commissions /api/forms /api/chat&lt;br&gt;External: localhost:8080&lt;br&gt;Internal: api-gateway:8080" vertex="1">
+          <mxGeometry height="130" width="440" x="680" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="master" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;fontStyle=1;" value="master-agent&lt;br&gt;Fastify + LangGraph.js&lt;br&gt;Planner + Orchestrator + Validator&lt;br&gt;A2A Client Only&lt;br&gt;External: localhost:8100&lt;br&gt;Internal: master-agent:8100" vertex="1">
+          <mxGeometry height="130" width="480" x="660" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="nb" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="new-business-agent&lt;br&gt;Fastify + A2A Server + MCP Server&lt;br&gt;Direct API: /api/invoke&lt;br&gt;A2A: /a2a/tasks&lt;br&gt;MCP: /mcp/tools/*&lt;br&gt;External: localhost:8110" vertex="1">
+          <mxGeometry height="130" width="330" x="120" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="inf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="inforce-agent&lt;br&gt;Fastify + A2A Server + MCP Server&lt;br&gt;Direct API: /api/invoke&lt;br&gt;A2A: /a2a/tasks&lt;br&gt;MCP: /mcp/tools/*&lt;br&gt;External: localhost:8120" vertex="1">
+          <mxGeometry height="130" width="330" x="520" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="comm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="commission-agent&lt;br&gt;Fastify + A2A Server + MCP Server&lt;br&gt;Direct API: /api/invoke&lt;br&gt;A2A: /a2a/tasks&lt;br&gt;MCP: /mcp/tools/*&lt;br&gt;External: localhost:8130" vertex="1">
+          <mxGeometry height="130" width="330" x="920" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="forms" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="forms-agent&lt;br&gt;Fastify + A2A Server + MCP Server&lt;br&gt;Direct API: /api/invoke&lt;br&gt;A2A: /a2a/tasks&lt;br&gt;MCP: /mcp/tools/*&lt;br&gt;External: localhost:8140" vertex="1">
+          <mxGeometry height="130" width="330" x="1320" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="mongo" parent="1" style="shape=cylinder3d;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="MongoDB 7&lt;br&gt;Mock New Business + Inforce Data&lt;br&gt;External: localhost:27017&lt;br&gt;Internal: mongo:27017" vertex="1">
+          <mxGeometry height="110" width="300" x="320" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" parent="1" style="shape=cylinder3d;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="MySQL 8&lt;br&gt;Mock Commission Data&lt;br&gt;External: localhost:3306&lt;br&gt;Internal: mysql:3306" vertex="1">
+          <mxGeometry height="110" width="300" x="900" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="cms" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Mock CMS / Forms Index&lt;br&gt;forms.json / URL catalog&lt;br&gt;Searchable by Forms Agent" vertex="1">
+          <mxGeometry height="90" width="300" x="1320" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" parent="1" style="shape=cylinder3d;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Redis Optional&lt;br&gt;Session / Cache / Trace Correlation&lt;br&gt;External: localhost:6379&lt;br&gt;Internal: redis:6379" vertex="1">
+          <mxGeometry height="100" width="220" x="50" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="shared" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;" value="Shared TypeScript Packages&lt;br&gt;shared-types | shared-schemas | shared-a2a | shared-mcp | shared-utils&lt;br&gt;Zod contracts reused across UI, APIs, Agents, A2A, MCP" vertex="1">
+          <mxGeometry height="120" width="430" x="1220" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="env" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;" value="Configuration&lt;br&gt;.env for local secrets/config&lt;br&gt;.env.example checked in&lt;br&gt;No hardcoded URLs" vertex="1">
+          <mxGeometry height="110" width="340" x="150" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="browser" style="endArrow=block;html=1;rounded=0;fontSize=12;" target="web" value="HTTPS/HTTP REST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="web" style="endArrow=block;html=1;rounded=0;fontSize=12;" target="api" value="REST /api/*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="api" style="endArrow=block;html=1;rounded=0;fontSize=12;" target="master" value="POST /api/chat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2a1" edge="1" parent="1" source="master" style="endArrow=block;html=1;rounded=0;strokeColor=#d79b00;fontSize=12;fontStyle=1;" target="nb" value="A2A">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2a2" edge="1" parent="1" source="master" style="endArrow=block;html=1;rounded=0;strokeColor=#d79b00;fontSize=12;fontStyle=1;" target="inf" value="A2A">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2a3" edge="1" parent="1" source="master" style="endArrow=block;html=1;rounded=0;strokeColor=#d79b00;fontSize=12;fontStyle=1;" target="comm" value="A2A">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2a4" edge="1" parent="1" source="master" style="endArrow=block;html=1;rounded=0;strokeColor=#d79b00;fontSize=12;fontStyle=1;" target="forms" value="A2A">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp1" edge="1" parent="1" source="nb" style="endArrow=block;html=1;rounded=0;strokeColor=#9673a6;fontSize=12;" target="mongo" value="MCP tools / data access">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp2" edge="1" parent="1" source="inf" style="endArrow=block;html=1;rounded=0;strokeColor=#9673a6;fontSize=12;" target="mongo" value="MCP tools / data access">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp3" edge="1" parent="1" source="comm" style="endArrow=block;html=1;rounded=0;strokeColor=#9673a6;fontSize=12;" target="mysql" value="MCP tools / SQL access">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp4" edge="1" parent="1" source="forms" style="endArrow=block;html=1;rounded=0;strokeColor=#9673a6;fontSize=12;" target="cms" value="MCP tools / URL search">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api-mongo" edge="1" parent="1" source="api" style="endArrow=block;html=1;rounded=0;dashed=1;strokeColor=#82b366;fontSize=12;" target="mongo" value="Portal REST APIs read/write mock data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api-mysql" edge="1" parent="1" source="api" style="endArrow=block;html=1;rounded=0;dashed=1;strokeColor=#82b366;fontSize=12;" target="mysql" value="Portal REST APIs read/write mock data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared-master" edge="1" parent="1" source="shared" style="endArrow=open;html=1;rounded=0;dashed=1;strokeColor=#666666;fontSize=12;" target="master" value="Shared contracts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared-api" edge="1" parent="1" source="shared" style="endArrow=open;html=1;rounded=0;dashed=1;strokeColor=#666666;fontSize=12;" target="api" value="Shared contracts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="env-api" edge="1" parent="1" source="env" style="endArrow=open;html=1;rounded=0;dashed=1;strokeColor=#666666;fontSize=12;" target="api" value="env URLs/config">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=left;" value="Legend&lt;br&gt;Blue = User/UI&lt;br&gt;Green = Portal APIs&lt;br&gt;Yellow = Master Agent / LangGraph&lt;br&gt;Red = Specialized Agents&lt;br&gt;Purple = Mock Data Stores&lt;br&gt;Orange arrows = A2A&lt;br&gt;Purple arrows = MCP/tool/data access&lt;br&gt;Dashed arrows = shared config/contracts or traditional API data access" vertex="1">
+          <mxGeometry height="190" width="360" x="60" y="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
