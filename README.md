@@ -8,6 +8,8 @@ The PoC keeps traditional portal workflows available through a React web app and
 
 ## Architecture
 
+![Agent Portal Agentic AI PoC architecture](docs/architecture/Agent_Portal_Agentic_AI_PoC.svg)
+
 ```text
 Browser / Agent User
   -> TanStack Web Portal
@@ -16,15 +18,27 @@ Browser / Agent User
   -> A2A calls to Specialized Agents
   -> Specialized Agent MCP/domain tools
   -> MongoDB / MySQL / Forms Index mock sources
+  -> Docker AI local LLM response shaping after grounded data is returned
 ```
 
 The Master Agent does not call databases or MCP tools directly. It talks to Specialized Agents through A2A task URLs configured in `.env`.
 
-The architecture diagram lives at:
+The editable draw.io diagram and exported SVG live at:
 
 ```text
 docs/architecture/Agent_Portal_Agentic_AI_PoC.drawio
+docs/architecture/Agent_Portal_Agentic_AI_PoC.svg
 ```
+
+The architecture is intentionally split into clear responsibility layers:
+
+- The web portal is the only browser-facing UI. It calls the API Gateway through REST and passes the selected Docker AI model with each Ask Nbot message.
+- The API Gateway is the portal facade. It exposes traditional portal APIs for policies, commissions, forms, and chat.
+- The Master Agent owns planning and orchestration. It uses LangGraph.js to plan a request, dispatches work to Specialized Agents through A2A only, validates source metadata, and prepares a grounded answer.
+- Specialized Agents own their domains. New Business and Inforce use MongoDB-backed mock policy data, Commission uses MySQL-backed mock commission data, and Forms uses the JSON forms index.
+- MCP-style tool endpoints are exposed by each Specialized Agent so domain tools can be tested independently from the Master Agent.
+- Docker AI is a host-provided local LLM endpoint. It is used only after A2A/domain responses are returned, so final wording stays grounded in source-backed data.
+- Shared TypeScript packages hold contracts, schemas, A2A helpers, MCP helper types, and utilities used across apps and agents.
 
 ## Technology Stack
 
@@ -67,6 +81,8 @@ agent-portal-poc/
     forms-seed/
   docs/
     architecture/
+      Agent_Portal_Agentic_AI_PoC.drawio
+      Agent_Portal_Agentic_AI_PoC.svg
 ```
 
 ## Services And Ports

@@ -117,6 +117,9 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 - LangGraph.js for Master Agent orchestration
 - `@a2a-js/sdk` for Agent-to-Agent communication
 - `@modelcontextprotocol/sdk` for MCP servers/tools
+- Docker AI / Docker Model Runner compatible local LLM endpoint for grounded response shaping
+- OpenAI-style chat completions endpoint at `/chat/completions`
+- User-selectable local model per chat request
 
 ### Data
 
@@ -137,6 +140,18 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 - pnpm workspace
 - TypeScript-only monorepo
 
+### Docker AI / Local LLM
+
+- Host Docker AI TCP port: `12345`
+- Host OpenAI-compatible base URL: `http://localhost:12434/engines/v1`
+- Container OpenAI-compatible base URL: `http://host.docker.internal:12434/engines/v1`
+- Default model: `ai/gpt-oss:latest`
+- Required selectable models:
+  - `ai/gpt-oss:latest`
+  - `docker.io/ai/ministral3:14B`
+  - `docker.io/ai/qwen3-vl:latest`
+  - `docker.io/ai/gemma4:latest`
+
 ---
 
 ## Non-Negotiable Architecture Rules
@@ -154,6 +169,10 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 11. Business APIs and data stores remain the source of truth.
 12. LLM output must be grounded in tool/agent responses.
 13. Responses involving policy, customer, or commission data must include source information.
+14. Docker AI must be used only after grounded A2A/domain responses are available.
+15. Docker AI must not replace source-of-truth business APIs or Specialized Agent domain logic.
+16. If Docker AI is unavailable or returns no usable final text, Master Agent must fall back to the deterministic grounded response.
+17. The selected chat model must be passed from Web UI to API Gateway to Master Agent.
 
 ---
 
@@ -294,6 +313,7 @@ agent-portal-poc/
   docs/
     architecture/
       Agent_Portal_Agentic_AI_PoC.drawio
+      Agent_Portal_Agentic_AI_PoC.svg
     ARCHITECTURE_DECISIONS.md
     API_CONTRACTS.md
     TESTING.md
@@ -301,20 +321,22 @@ agent-portal-poc/
 
 ---
 
-## Required Draw.io Diagram
+## Required Architecture Diagram Artifacts
 
-Create this file:
+Create these files:
 
 ```text
 docs/architecture/Agent_Portal_Agentic_AI_PoC.drawio
+docs/architecture/Agent_Portal_Agentic_AI_PoC.svg
 ```
 
-The diagram must show:
+The draw.io file is the editable source. The SVG file is the README-rendered export. The diagram must show:
 
 - Browser / Agent User
 - TanStack web portal
 - Fastify API Gateway
 - Master Agent with LangGraph.js
+- Docker AI / local LLM response shaping
 - New Business Agent
 - Inforce Agent
 - Commission Agent
@@ -327,6 +349,7 @@ The diagram must show:
 - Redis optional
 - Docker internal URLs
 - External localhost ports
+- Host Docker AI URL and container Docker AI URL
 - Shared TypeScript packages
 - `.env` based configuration
 
@@ -336,6 +359,7 @@ The diagram must clearly distinguish:
 - A2A calls
 - MCP/tool calls
 - database calls
+- local LLM response-shaping calls
 - shared contract usage
 
 ---
@@ -349,25 +373,29 @@ The README must include:
 1. Project title.
 2. Purpose of the PoC.
 3. Architecture overview.
-4. Technology stack.
-5. Repository structure.
-6. Service list and ports.
-7. Environment setup.
-8. How to run locally.
-9. How to seed data.
-10. How to test.
-11. How to call each service independently.
-12. How to test Direct Agent API.
-13. How to test A2A endpoint.
-14. How to test MCP tools.
-15. How Ask Nbot works.
-16. Troubleshooting section.
-17. Definition of done.
+4. Rendered SVG architecture diagram.
+5. Technology stack.
+6. Repository structure.
+7. Service list and ports.
+8. Environment setup.
+9. Docker AI / local LLM setup.
+10. How to run locally.
+11. How to seed data.
+12. How to test.
+13. How to call each service independently.
+14. How to test Direct Agent API.
+15. How to test A2A endpoint.
+16. How to test MCP tools.
+17. How Ask Nbot works.
+18. Troubleshooting section.
+19. Definition of done.
 
 README must explicitly document both:
 
 - External URLs using `localhost`
 - Internal Docker URLs using service names
+- Docker AI host URL and container URL
+- Local LLM model selector values
 
 ---
 
@@ -429,6 +457,7 @@ FORMS_AGENT_A2A_URL=http://forms-agent:8140/a2a/tasks
 
 MONGO_URL=mongodb://mongo:27017/agent_portal
 MONGO_EXTERNAL_URL=mongodb://localhost:27017/agent_portal
+MONGO_SEED_DIR=/app/data/mongo-seed
 
 MYSQL_HOST=mysql
 MYSQL_PORT_INTERNAL=3306
@@ -438,12 +467,22 @@ MYSQL_PASSWORD=agentpass
 MYSQL_ROOT_PASSWORD=rootpass
 MYSQL_EXTERNAL_HOST=localhost
 MYSQL_EXTERNAL_PORT=3306
+MYSQL_SEED_DIR=/app/data/mysql-seed
 
 REDIS_URL=redis://redis:6379
 REDIS_EXTERNAL_URL=redis://localhost:6379
 
+FORMS_SEED_FILE=/app/data/forms-seed/forms.json
+
 OPENAI_API_KEY=
 LLM_MODEL=gpt-4.1-mini
+
+DOCKER_AI_TCP_PORT=12345
+LOCAL_LLM_BASE_URL=http://localhost:12434/engines/v1
+LOCAL_LLM_DOCKER_BASE_URL=http://host.docker.internal:12434/engines/v1
+LOCAL_LLM_MODEL=ai/gpt-oss:latest
+LOCAL_LLM_MODELS=ai/gpt-oss:latest,docker.io/ai/ministral3:14B,docker.io/ai/qwen3-vl:latest,docker.io/ai/gemma4:latest
+LOCAL_LLM_TIMEOUT_MS=15000
 ```
 
 ---
@@ -461,6 +500,8 @@ Content:
 ```bash
 VITE_API_BASE_URL=http://localhost:8080
 VITE_APP_NAME=Ask Nbot Agent Portal PoC
+VITE_LOCAL_LLM_MODEL=ai/gpt-oss:latest
+VITE_LOCAL_LLM_MODELS=ai/gpt-oss:latest,docker.io/ai/ministral3:14B,docker.io/ai/qwen3-vl:latest,docker.io/ai/gemma4:latest
 ```
 
 ---
@@ -598,6 +639,8 @@ Use the following structure for README.md:
 4. Load variables from root `.env`.
 5. Start MongoDB and MySQL before dependent services.
 6. Mount seed folders into database containers.
+7. Pass `LOCAL_LLM_DOCKER_BASE_URL` to Master Agent as `LOCAL_LLM_BASE_URL` in Docker Compose.
+8. Add `host.docker.internal:host-gateway` or equivalent host mapping so containers can reach Docker AI on the host.
 
 Required services:
 
@@ -635,6 +678,24 @@ GET  /metadata
 POST /api/invoke
 ```
 
+Master Agent `/metadata` must include local LLM configuration metadata:
+
+```json
+{
+  "localLlm": {
+    "baseUrl": "http://localhost:12434/engines/v1",
+    "tcpPort": "12345",
+    "defaultModel": "ai/gpt-oss:latest",
+    "availableModels": [
+      "ai/gpt-oss:latest",
+      "docker.io/ai/ministral3:14B",
+      "docker.io/ai/qwen3-vl:latest",
+      "docker.io/ai/gemma4:latest"
+    ]
+  }
+}
+```
+
 API Gateway must expose:
 
 ```text
@@ -647,6 +708,18 @@ GET  /api/commissions
 GET  /api/commissions/policy/:policyNumber
 GET  /api/forms/search?q=
 POST /api/chat
+```
+
+`POST /api/chat` must accept an optional model:
+
+```json
+{
+  "message": "What is the status of policy NB1001 and when will I receive commission?",
+  "model": "ai/gpt-oss:latest",
+  "context": {
+    "agentId": "A100"
+  }
+}
 ```
 
 ---
@@ -737,6 +810,7 @@ curl -X POST http://localhost:8080/api/chat \
   -H "Content-Type: application/json" \
   -d '{
     "message": "What is the status of policy NB1001 and when will I receive commission?",
+    "model": "ai/gpt-oss:latest",
     "context": {
       "agentId": "A100"
     }
@@ -784,6 +858,7 @@ TanStack UI
 -> A2A Commission Agent
 -> MCP/domain tools
 -> response validation
+-> Docker AI local LLM response shaping
 -> final answer
 ```
 
@@ -795,6 +870,35 @@ Final answer must include:
 - Payment date if available
 - Source systems used
 - Clear limitation if data is missing
+
+---
+
+## Required Additional Ask Nbot Scenarios
+
+The chatbot must also answer aggregate, non-policy-number questions:
+
+```text
+how many policies I have been working on from new business perspective ?
+```
+
+Expected behavior:
+
+- Route to New Business Agent.
+- Use submitted policies source data.
+- Return a count of submitted new business policies.
+- Include source system metadata.
+
+```text
+what would be my total commisions pending
+```
+
+Expected behavior:
+
+- Tolerate common misspelling of `commissions`.
+- Route to Commission Agent.
+- Calculate total pending commission amount.
+- Return pending record count and total amount.
+- Include source system metadata.
 
 ---
 
@@ -812,3 +916,6 @@ A feature is complete only when:
 8. No `.env` secrets are committed.
 9. `.env.example` is updated when configuration changes.
 10. The relevant direct REST, A2A, or MCP endpoint can be tested independently.
+11. Docker AI model selector values are documented and configurable.
+12. SVG architecture diagram is rendered in README and kept alongside the draw.io source.
+13. Aggregate Ask Nbot questions work without requiring a policy number.
