@@ -10,6 +10,7 @@ export async function plannerNode(state: MasterGraphState): Promise<Partial<Mast
   const mentionsPolicy = lower.includes("polic");
   const mentionsNewBusiness = lower.includes("new business") || lower.includes("submitted") || lower.includes("underwriting");
   const mentionsCommission = /commis{1,2}ions?/.test(lower) || lower.includes("compensation");
+  const mentionsForms = /\bforms?\b/.test(lower) || lower.includes("beneficiary") || lower.includes("application");
   const asksPending = lower.includes("pending");
 
   if (policyNumber?.startsWith("NB")) {
@@ -26,7 +27,7 @@ export async function plannerNode(state: MasterGraphState): Promise<Partial<Mast
     });
   }
 
-  if (policyNumber?.startsWith("IF") || lower.includes("inforce") || lower.includes("premium")) {
+  if (policyNumber?.startsWith("IF") || policyNumber?.startsWith("L") || lower.includes("inforce") || lower.includes("premium")) {
     plan.push({
       agent: "inforce",
       intent: "getInforcePolicy",
@@ -42,7 +43,7 @@ export async function plannerNode(state: MasterGraphState): Promise<Partial<Mast
     });
   }
 
-  if (lower.includes("form") || lower.includes("beneficiary") || lower.includes("application")) {
+  if (mentionsForms) {
     plan.push({
       agent: "forms",
       intent: "searchForms",

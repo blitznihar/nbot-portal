@@ -3,6 +3,7 @@ import type { A2ATransport } from "@agent-portal/shared-a2a";
 import { InvokeRequestSchema } from "@agent-portal/shared-schemas";
 import { healthResponse } from "@agent-portal/shared-utils";
 import { getMasterAgentConfig, type MasterAgentConfig } from "./config/env.js";
+import { selectDisplayAnswer } from "./formatting/answer.js";
 import { createMasterGraph } from "./graph/index.js";
 import { createLocalLlmClient, type LocalLlmClient } from "./llm/client.js";
 
@@ -61,7 +62,7 @@ export async function createApp(options: AppOptions = {}) {
           sources: result.sources,
           limitations: result.limitations
         });
-        answer = llmResult.answer;
+        answer = selectDisplayAnswer(llmResult.answer, result.answer);
         modelUsed = llmResult.model;
       } catch (error) {
         limitations.push(

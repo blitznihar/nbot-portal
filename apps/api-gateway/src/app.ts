@@ -4,10 +4,22 @@ import { z } from "zod";
 import { healthResponse } from "@agent-portal/shared-utils";
 import { getApiGatewayConfig, type ApiGatewayConfig } from "./config/env.js";
 import { createAgentHttpClient, type AgentHttpClient } from "./clients/agentClient.js";
+import {
+  createDocumentMasterClient,
+  isDocumentMasterUnavailableAnswer,
+  isDocumentQuestion,
+  shouldEnrichPolicyQuestionWithDocuments,
+  type AgentAnswer,
+  type DocumentMasterClient,
+  type PortalChatBody
+} from "./clients/documentMasterClient.js";
+
+type SourceReference = AgentAnswer["sources"][number];
 
 interface AppOptions {
   config?: ApiGatewayConfig;
   client?: AgentHttpClient;
+  documentClient?: DocumentMasterClient;
 }
 
 const ChatBodySchema = z.object({
@@ -25,6 +37,7 @@ const ChatBodySchema = z.object({
 export async function createApp(options: AppOptions = {}) {
   const config = options.config ?? getApiGatewayConfig();
   const client = options.client ?? createAgentHttpClient();
+  const documentClient = options.documentClient ?? createDocumentMasterClient(config.documentMaster);
   const app = Fastify({ logger: process.env.NODE_ENV !== "test" });
 
   await app.register(cors, {
@@ -93,9 +106,65 @@ export async function createApp(options: AppOptions = {}) {
   });
 
   app.post("/api/chat", async (request) => {
-    const body = ChatBodySchema.parse(request.body);
+    const body = ChatBodySchema.parse(request.body) as PortalChatBody;
+    if (isDocumentQuestion(body.message)) {
+      return documentClient.answerQuestion(body);
+    }
+    if (shouldEnrichPolicyQuestionWithDocuments(body.message)) {
+      const [portalAnswer, documentAnswer] = await Promise.all([
+        client.invoke(config.masterAgentUrl, body) as Promise<AgentAnswer>,
+        documentClient.answerQuestion(body)
+      ]);
+      return mergeDocumentSources(portalAnswer, documentAnswer);
+    }
     return client.invoke(config.masterAgentUrl, body);
   });
 
   return app;
+}
+
+function mergeDocumentSources(portalAnswer: AgentAnswer, documentAnswer: AgentAnswer): AgentAnswer {
+  if (isDocumentMasterUnavailableAnswer(documentAnswer)) {
+    return portalAnswer;
+  }
+
+  const documentSources = uniqueSources(documentAnswer.sources.filter((source) => source.system === "DocumentMaster"));
+  if (!documentSources.length) {
+    return portalAnswer;
+  }
+
+  const sourceLines = documentSources.map((source) => {
+    const label = [source.collection, source.recordId].filter(Boolean).join(": ");
+    return `- ${label || "Document"}${source.url ? `\n  ${source.url}` : ""}`;
+  });
+
+  return {
+    ...portalAnswer,
+    answer: [portalAnswer.answer, ["Document Sources:", ...sourceLines].join("\n")].join("\n\n"),
+    data: {
+      ...(isObjectRecord(portalAnswer.data) ? portalAnswer.data : { portal: portalAnswer.data }),
+      document: documentAnswer.data
+    },
+    sources: uniqueSources([...portalAnswer.sources, ...documentSources]),
+    limitations: [
+      ...(portalAnswer.limitations ?? []),
+      ...(documentAnswer.limitations ?? []).filter((limitation) => !limitation.startsWith("Document master unavailable"))
+    ]
+  };
+}
+
+function uniqueSources(sources: SourceReference[]) {
+  const seen = new Set<string>();
+  return sources.filter((source) => {
+    const key = [source.system, source.collection, source.table, source.recordId, source.url].filter(Boolean).join("|");
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

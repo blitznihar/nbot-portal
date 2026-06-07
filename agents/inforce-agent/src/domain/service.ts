@@ -46,7 +46,7 @@ export async function handleInvoke(repository: InforceRepository, request: Invok
 
   if (!policyNumber) {
     return {
-      answer: "Please provide an inforce policy number such as IF2001.",
+      answer: "Please provide an inforce policy number such as IF2001 or L123456701.",
       sources: [source("MongoDB", { collection: "inforce_policies" })],
       limitations: ["No policy number was provided."]
     };

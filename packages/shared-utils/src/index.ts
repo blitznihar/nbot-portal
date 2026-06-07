@@ -28,7 +28,7 @@ export function healthResponse(service: AgentName | "api-gateway" | "web-portal"
 }
 
 export function extractPolicyNumber(text: string): string | undefined {
-  return text.match(/\b(?:NB|IF)\d{4}\b/i)?.[0]?.toUpperCase();
+  return text.match(/\b(?:(?:NB|IF)\d{4}|L\d{9})\b/i)?.[0]?.toUpperCase();
 }
 
 export async function readJsonFile<T>(filePath: string): Promise<T> {

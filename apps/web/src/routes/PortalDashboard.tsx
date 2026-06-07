@@ -5,6 +5,7 @@ import {
   Bot,
   ClipboardList,
   Cpu,
+  ExternalLink,
   FileSearch,
   Landmark,
   LifeBuoy,
@@ -16,7 +17,14 @@ import {
   WalletCards
 } from "lucide-react";
 import { portalApi } from "../api-client/client";
-import type { AgentAnswer, CommissionRecord, FormRecord, InforcePolicy, SubmittedPolicy } from "../api-client/types";
+import type {
+  AgentAnswer,
+  CommissionRecord,
+  FormRecord,
+  InforcePolicy,
+  SourceReference,
+  SubmittedPolicy
+} from "../api-client/types";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
@@ -24,8 +32,14 @@ import { cn } from "../lib/utils";
 interface ChatMessage {
   role: "agent" | "user";
   text: string;
-  sources?: string[];
+  sources?: ChatSource[];
   model?: string;
+}
+
+interface ChatSource {
+  key: string;
+  label: string;
+  url?: string;
 }
 
 const demoQuestion = "What is the status of policy NB1001 and when will I receive commission?";
@@ -46,6 +60,18 @@ function statusTone(status: string) {
     return "rose";
   }
   return "neutral";
+}
+
+function toChatSource(source: SourceReference, index: number): ChatSource {
+  const label = source.url
+    ? source.recordId ?? source.collection ?? source.table ?? source.system
+    : source.collection ?? source.table ?? source.recordId ?? source.system;
+
+  return {
+    key: [source.system, source.collection, source.table, source.recordId, source.url, index].filter(Boolean).join("|"),
+    label,
+    url: source.url
+  };
 }
 
 function DataPanel({ title, icon: Icon, children }: { title: string; icon: typeof ClipboardList; children: React.ReactNode }) {
@@ -188,7 +214,7 @@ export function PortalDashboard() {
         {
           role: "agent",
           text: answer.answer,
-          sources: answer.sources?.map((source) => source.collection ?? source.table ?? source.recordId ?? source.system),
+          sources: answer.sources?.map(toChatSource),
           model: variables.model
         }
       ]);
@@ -343,13 +369,22 @@ export function PortalDashboard() {
                 )}
                 key={`${item.role}-${index}`}
               >
-                <div>{item.text}</div>
+                <div className="whitespace-pre-line break-words leading-6">{item.text}</div>
                 {item.sources?.length ? (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {item.sources.map((source) => (
-                      <Badge key={source} tone="teal">
-                        {source}
-                      </Badge>
+                      source.url ? (
+                        <a href={source.url} key={source.key} rel="noreferrer" target="_blank" title={`Open ${source.label}`}>
+                          <Badge className="gap-1 hover:border-portal-teal hover:bg-white" tone="teal">
+                            <span>{source.label}</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </Badge>
+                        </a>
+                      ) : (
+                        <Badge key={source.key} tone="teal">
+                          {source.label}
+                        </Badge>
+                      )
                     ))}
                   </div>
                 ) : null}

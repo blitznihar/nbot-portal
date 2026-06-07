@@ -51,8 +51,17 @@ export interface InforcePolicy {
   product: string;
   status: "Active" | "Grace Period" | "Lapsed" | "Surrendered";
   effectiveDate: string;
+  issueDate?: string;
+  policyDate?: string;
   premiumAmount: number;
+  faceAmount?: number;
   nextPremiumDueDate: string;
+  owner?: string;
+  insured?: string;
+  issueAge?: number;
+  riskClass?: string;
+  beneficiary?: string;
+  rider?: string;
   sourceSystem: "MongoDB";
 }
 

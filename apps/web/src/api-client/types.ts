@@ -29,8 +29,17 @@ export interface InforcePolicy {
   product: string;
   status: string;
   effectiveDate: string;
+  issueDate?: string;
+  policyDate?: string;
   premiumAmount: number;
+  faceAmount?: number;
   nextPremiumDueDate: string;
+  owner?: string;
+  insured?: string;
+  issueAge?: number;
+  riskClass?: string;
+  beneficiary?: string;
+  rider?: string;
 }
 
 export interface CommissionRecord {
